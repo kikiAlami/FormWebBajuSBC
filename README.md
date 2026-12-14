@@ -1,13 +1,13 @@
 # Sistem Pemesanan Baju SSI Bikers Community
 
-Satu halaman web berisi **Dashboard** dan **Form Pemesanan Baju**. Saat dibuka, pengguna langsung masuk ke dashboard. Menu di bagian atas membawa pengguna ke form. Logo SSI Bikers Community ada di kiri atas navigasi dan menjadi logo tab browser (favicon).
+Satu halaman web berisi **Dashboard**, **Form Pemesanan Baju**, dan **Form Listing Tour**. Saat dibuka, pengguna langsung masuk ke dashboard. Menu di bagian atas membawa pengguna ke kedua form. Logo SSI Bikers Community ada di kiri atas navigasi dan menjadi logo tab browser (favicon).
 
 | File | Fungsi |
 |---|---|
 | `index.html` | Halaman tunggal: dashboard (halaman awal) dan form pemesanan |
 | `Code.gs` | Backend Google Apps Script: baca data master, simpan pesanan, simpan bukti pembayaran ke Drive |
 
-Alamat halaman (satu domain, dua tampilan): `/` atau `/#dashboard` untuk dashboard, `/#form` untuk form.
+Alamat halaman (satu domain, tiga tampilan): `/` atau `/#dashboard` untuk dashboard, `/#form` untuk form pemesanan baju, `/#tour` untuk form listing tour.
 
 ```
 index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Drive "SSI Bikers Bukti Pembayaran"
@@ -36,6 +36,23 @@ index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Dr
 - Mengetik NPP yang sudah punya pesanan **Belum** di form otomatis membuka mode edit (sama seperti klik Edit di dashboard). Tombol berubah menjadi **Simpan Perubahan**.
 - Mengetik NPP yang pesanannya sudah **Sudah** menampilkan pemberitahuan bahwa pesanan sudah lunas dan tidak bisa diubah. Server juga menolaknya.
 - No WhatsApp pada mode edit tampil disamarkan (contoh `••••••••7890`). Biarkan jika tidak ingin mengganti, atau ketik nomor baru.
+
+## Form Listing Tour
+
+- Isian: **NPP** (diketik manual, Nama terisi otomatis dari data master), **Nama**, **No WhatsApp**, dan **Keterangan** dengan dua tombol: **Ikut** atau **Tidak Ikut**.
+- Satu NPP satu pendaftaran. Jika NPP yang sama mengisi lagi, data sebelumnya dimuat dan tombol berubah menjadi **Simpan Perubahan**, sehingga pilihan Ikut atau Tidak Ikut bisa diubah. Tidak ada baris ganda.
+- No WhatsApp pada pengisian ulang tampil disamarkan (contoh `••••••••7890`). Biarkan jika tidak ingin mengganti, atau ketik nomor baru.
+- Data tersimpan di sheet **`ListingTour`**.
+- **Dashboard** punya dua tab pilihan: **Pemesanan Baju** dan **Listing Tour**. Tab Listing Tour menampilkan Waktu, NPP, Nama, dan Keterangan (Ikut atau Tidak Ikut), lengkap dengan ringkasan total, jumlah Ikut, jumlah Tidak ikut, pencarian, dan filter keterangan. No WhatsApp tidak ditampilkan.
+
+## Mengaktifkan / menonaktifkan Form Tour
+
+Di sheet **`ListingTour`**, sel **I1** berisi checkbox **Form Tour Aktif?** (keterangannya tampil di J1).
+
+- **Dicentang (Aktif):** form tour tampil seperti biasa.
+- **Tidak dicentang (Tidak Aktif):** form diganti tulisan bergerak **Coming Soon**, dan server menolak pengiriman.
+
+Halaman yang sedang terbuka mengikuti perubahan dalam sekitar 10 detik. Checkbox dibuat dengan menjalankan `setup`, lalu deploy **New version**.
 
 ## Yang dibutuhkan
 
@@ -72,7 +89,17 @@ index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Dr
 | Bukti Pembayaran | Link file di Google Drive (kosong jika Belum) |
 | Terakhir Diubah | Waktu perubahan terakhir |
 
-> Fungsi `doGet`, `doPost`, `cariPegawai`, dan `simpanBukti` dipanggil otomatis oleh sistem. Jangan dijalankan lewat tombol Run.
+Fungsi `setup` juga membuat sheet **`ListingTour`** dengan kolom:
+
+| Kolom | Isi |
+|---|---|
+| Waktu Daftar | Waktu pertama kali mendaftar |
+| NPP, Nama | Dari data master |
+| No WhatsApp | Nomor yang diisi pendaftar |
+| Keterangan | `Ikut` atau `Tidak Ikut` (dropdown, admin bisa mengubahnya langsung di sheet) |
+| Terakhir Diubah | Waktu perubahan terakhir |
+
+> Fungsi `doGet`, `doPost`, `cariPegawai`, `simpanBukti`, `daftarTour`, dan `tourProses` dipanggil otomatis oleh sistem. Jangan dijalankan lewat tombol Run.
 
 ## Langkah 4. Deploy sebagai Web App
 
@@ -111,10 +138,14 @@ Navigasi memakai tanda `#`, jadi tidak perlu pengaturan khusus di server. Logo S
 5. Klik **Edit**, ganti status ke **Sudah**, unggah bukti pembayaran, lalu **Simpan Perubahan**.
 6. Cek dashboard: status berubah menjadi **Sudah** dan tombol Edit hilang. Cek sheet `Pesanan` dan folder Drive **SSI Bikers Bukti Pembayaran**.
 
+7. Klik **Form Listing Tour** di menu atas. Ketik NPP, isi No WhatsApp, pilih **Ikut**, lalu **Kirim Pengajuan**.
+8. Buka Dashboard, pilih tab **Listing Tour**. Pendaftar tadi tampil. Cek juga sheet `ListingTour`.
+
 ## Penggunaan harian (admin)
 
 - Pantau pesanan di dashboard atau sheet `Pesanan`.
 - Rekap ukuran di dashboard membantu menghitung jumlah produksi per ukuran.
+- Daftar peserta tour bisa dilihat di tab **Listing Tour** pada dashboard atau di sheet `ListingTour` (filter kolom Keterangan untuk memisahkan yang Ikut).
 - Jika pembayaran dikonfirmasi tanpa bukti di form, ubah kolom **Status Pembayaran** di sheet menjadi `Sudah`. Tombol Edit di dashboard otomatis hilang.
 - Jika perlu membatalkan atau mengulang pesanan, hapus barisnya di sheet `Pesanan`.
 
@@ -123,6 +154,8 @@ Navigasi memakai tanda `#`, jadi tidak perlu pengaturan khusus di server. Logo S
 Edit langsung sheet `Master` (tambah, hapus, atau ubah pegawai). Form membaca data terbaru setiap kali halaman dibuka. Urutan kolom dan baris judul jangan diubah.
 
 ## Mengubah kode backend
+
+**Jika Anda sudah memakai versi sebelumnya (hanya pemesanan baju)**, untuk menambahkan Listing Tour: tempel `Code.gs` terbaru, jalankan fungsi `setup` sekali lagi (sheet `Pesanan` tidak terhapus, hanya sheet `ListingTour` yang ditambahkan), lalu deploy versi baru seperti langkah di bawah. Setelah itu ganti `index.html` di hosting.
 
 Setelah mengedit `Code.gs`, perubahan tidak otomatis aktif:
 
@@ -141,6 +174,7 @@ URL tidak berubah. Jangan memakai "New deployment" karena akan menghasilkan URL 
 | "NPP tidak ditemukan di data master" | NPP salah ketik, atau belum ada di sheet `Master` |
 | "Gagal mengirim" | Cek izin (Langkah 3), file bukti lebih dari 15 MB, atau deployment belum diperbarui |
 | Halaman 404 di Vercel | File harus bernama `index.html` dan berada di root proyek |
+| Tab Listing Tour di dashboard "Gagal memuat data", atau form tour gagal mengirim | Backend belum diperbarui. Tempel `Code.gs` terbaru, jalankan `setup`, lalu **Deploy > Manage deployments > New version** |
 | Link bukti di sheet tidak bisa dibuka orang lain | File ada di Drive pemilik. Bagikan folder **SSI Bikers Bukti Pembayaran** ke admin |
 | Error `TypeError` saat menjalankan fungsi selain `setup` di editor | Fungsi itu hanya dipanggil otomatis oleh sistem |
 
@@ -148,7 +182,7 @@ URL tidak berubah. Jangan memakai "New deployment" karena akan menghasilkan URL 
 
 - Halaman tidak memakai login. Siapa pun yang tahu alamatnya bisa membuka dashboard dan form, dan form memuat daftar Nama dan NPP dari sheet `Master` agar nama bisa terisi otomatis. Jika perlu, taruh di jaringan internal atau di belakang login perusahaan.
 - Dashboard tidak menampilkan No WhatsApp maupun link bukti pembayaran. Pada mode edit, No WhatsApp hanya tampil disamarkan.
-- Karena tanpa login, siapa pun yang mengetik NPP orang lain yang statusnya Belum dapat mengubah pesanan tersebut. Admin dapat memeriksa kolom Terakhir Diubah.
+- Karena tanpa login, siapa pun yang mengetik NPP orang lain yang statusnya Belum dapat mengubah pesanan tersebut, dan siapa pun yang mengetik NPP orang lain di Form Listing Tour dapat mengubah pilihan Ikut atau Tidak Ikut orang itu. Admin dapat memeriksa kolom Terakhir Diubah di kedua sheet.
 - Ukuran file bukti dibatasi 15 MB (ubah angka `15e6` di `index.html` bila perlu; batas Apps Script sekitar 50 MB).
 - "Realtime" berarti pembaruan otomatis tiap 10 detik (ubah angka `10000` di bagian akhir `index.html`).
 - Huruf Sora dan Plus Jakarta Sans dimuat dari Google Fonts. Tanpa internet, tampilan memakai huruf bawaan sistem.
