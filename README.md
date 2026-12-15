@@ -24,7 +24,21 @@ index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Dr
 - Ukuran baju XS sampai 5XL (lebar dada, panjang badan, panjang lengan tampil saat dipilih, plus tabel panduan ukuran).
 - No WhatsApp (contoh `081234567890`, juga bisa `62...` atau `+62...`).
 - Status Pembayaran **Sudah** atau **Belum**. Jika **Sudah**, kolom **Upload Bukti Pembayaran** muncul dan wajib diisi (semua format file, maksimal 15 MB). Jika **Belum**, kolom itu tidak ditampilkan.
-- Satu NPP hanya punya satu pesanan.
+- Satu NPP hanya punya satu pesanan, yang bisa berisi **1 sampai 10 baju** (tombol **+ Tambah Pesanan**). Setiap baju punya pilihan **Dewasa** atau **Anak** beserta ukurannya.
+- Setiap baju disimpan sebagai satu baris di sheet `Pesanan`. Total dan rekap di dashboard dihitung per baju. Status dan bukti pembayaran berlaku untuk seluruh baju dalam pesanan.
+- Pesanan yang belum lunas bisa diedit untuk menambah, mengubah, atau menghapus baju.
+
+**Ukuran anak (cm, toleransi 1–2 cm)**
+
+| Ukuran | Umur | Lebar dada (LD) | Panjang badan (PB) |
+|---|---|---|---|
+| Anak S | 1–2 tahun | 29 | 41 |
+| Anak M | 3–4 tahun | 32 | 45 |
+| Anak L | 5–6 tahun | 34 | 48 |
+| Anak XL | 7–8 tahun | 37 | 52 |
+| Anak XXL | 9–10 tahun | 40 | 55 |
+
+Setelah memperbarui `Code.gs`, jalankan `setup` sekali (agar dropdown Ukuran menerima ukuran anak), deploy **New version**, lalu unggah `index.html` terbaru.
 
 **Dashboard**
 - Kolom: Waktu Pemesan, NPP, Nama, Ukuran, Status Pembayaran, Aksi.
@@ -39,11 +53,12 @@ index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Dr
 
 ## Form Listing Tour
 
-- Isian: **NPP** (diketik manual, Nama terisi otomatis dari data master), **Nama**, **No WhatsApp**, dan **Keterangan** dengan dua tombol: **Ikut** atau **Tidak Ikut**.
-- Satu NPP satu pendaftaran. Jika NPP yang sama mengisi lagi, data sebelumnya dimuat dan tombol berubah menjadi **Simpan Perubahan**, sehingga pilihan Ikut atau Tidak Ikut bisa diubah. Tidak ada baris ganda.
-- No WhatsApp pada pengisian ulang tampil disamarkan (contoh `••••••••7890`). Biarkan jika tidak ingin mengganti, atau ketik nomor baru.
+- Isian: **NPP** (diketik manual, Nama terisi otomatis dari data master), **Nama**, **No WhatsApp**, dan **Email**.
+- Satu NPP satu pendaftaran. Jika NPP yang sama mengisi lagi, data sebelumnya dimuat dan tombol berubah menjadi **Simpan Perubahan**. Tidak ada baris ganda.
+- No WhatsApp dan Email pada pengisian ulang tampil disamarkan. Biarkan jika tidak ingin mengganti, atau ketik yang baru.
 - Data tersimpan di sheet **`ListingTour`**.
-- **Dashboard** punya dua tab pilihan: **Pemesanan Baju** dan **Listing Tour**. Tab Listing Tour menampilkan Waktu, NPP, Nama, dan Keterangan (Ikut atau Tidak Ikut), lengkap dengan ringkasan total, jumlah Ikut, jumlah Tidak ikut, pencarian, dan filter keterangan. No WhatsApp tidak ditampilkan.
+- **Dashboard** tab Listing Tour menampilkan Total pendaftar, pencarian, serta kolom Waktu, NPP, dan Nama. No WhatsApp dan Email tidak ditampilkan.
+- Jika sebelumnya memakai kolom Keterangan, `setup` menyimpan salinan sheet `ListingTour_Backup_...` lalu mengosongkan kolom E untuk diisi Email.
 
 ## Mengaktifkan / menonaktifkan Form Tour
 
@@ -83,7 +98,7 @@ Halaman yang sedang terbuka mengikuti perubahan dalam sekitar 10 detik. Checkbox
 |---|---|
 | Waktu Pemesan | Waktu pesanan pertama dibuat |
 | NPP, Nama | Dari data master |
-| Ukuran | XS sampai 5XL |
+| Ukuran | XS sampai 5XL, atau Anak S sampai Anak XXL |
 | No WhatsApp | Nomor yang diisi pemesan |
 | Status Pembayaran | `Belum` atau `Sudah` (dropdown, admin bisa mengubahnya langsung di sheet) |
 | Bukti Pembayaran | Link file di Google Drive (kosong jika Belum) |
@@ -96,7 +111,7 @@ Fungsi `setup` juga membuat sheet **`ListingTour`** dengan kolom:
 | Waktu Daftar | Waktu pertama kali mendaftar |
 | NPP, Nama | Dari data master |
 | No WhatsApp | Nomor yang diisi pendaftar |
-| Keterangan | `Ikut` atau `Tidak Ikut` (dropdown, admin bisa mengubahnya langsung di sheet) |
+| Email | Email yang diisi pendaftar |
 | Terakhir Diubah | Waktu perubahan terakhir |
 
 > Fungsi `doGet`, `doPost`, `cariPegawai`, `simpanBukti`, `daftarTour`, dan `tourProses` dipanggil otomatis oleh sistem. Jangan dijalankan lewat tombol Run.
@@ -138,16 +153,16 @@ Navigasi memakai tanda `#`, jadi tidak perlu pengaturan khusus di server. Logo S
 5. Klik **Edit**, ganti status ke **Sudah**, unggah bukti pembayaran, lalu **Simpan Perubahan**.
 6. Cek dashboard: status berubah menjadi **Sudah** dan tombol Edit hilang. Cek sheet `Pesanan` dan folder Drive **SSI Bikers Bukti Pembayaran**.
 
-7. Klik **Form Listing Tour** di menu atas. Ketik NPP, isi No WhatsApp, pilih **Ikut**, lalu **Kirim Pengajuan**.
+7. Klik **Form Listing Tour** di menu atas. Ketik NPP, isi No WhatsApp dan Email, lalu **Kirim Pengajuan**.
 8. Buka Dashboard, pilih tab **Listing Tour**. Pendaftar tadi tampil. Cek juga sheet `ListingTour`.
 
 ## Penggunaan harian (admin)
 
 - Pantau pesanan di dashboard atau sheet `Pesanan`.
 - Rekap ukuran di dashboard membantu menghitung jumlah produksi per ukuran.
-- Daftar peserta tour bisa dilihat di tab **Listing Tour** pada dashboard atau di sheet `ListingTour` (filter kolom Keterangan untuk memisahkan yang Ikut).
-- Jika pembayaran dikonfirmasi tanpa bukti di form, ubah kolom **Status Pembayaran** di sheet menjadi `Sudah`. Tombol Edit di dashboard otomatis hilang.
-- Jika perlu membatalkan atau mengulang pesanan, hapus barisnya di sheet `Pesanan`.
+- Daftar peserta tour bisa dilihat di tab **Listing Tour** pada dashboard atau di sheet `ListingTour`.
+- Jika pembayaran dikonfirmasi tanpa bukti di form, ubah kolom **Status Pembayaran** di sheet menjadi `Sudah` pada semua baris NPP tersebut. Tombol Edit di dashboard otomatis hilang.
+- Jika perlu membatalkan atau mengulang pesanan, hapus semua baris NPP tersebut di sheet `Pesanan`.
 
 ## Memperbarui data master
 
@@ -182,7 +197,7 @@ URL tidak berubah. Jangan memakai "New deployment" karena akan menghasilkan URL 
 
 - Halaman tidak memakai login. Siapa pun yang tahu alamatnya bisa membuka dashboard dan form, dan form memuat daftar Nama dan NPP dari sheet `Master` agar nama bisa terisi otomatis. Jika perlu, taruh di jaringan internal atau di belakang login perusahaan.
 - Dashboard tidak menampilkan No WhatsApp maupun link bukti pembayaran. Pada mode edit, No WhatsApp hanya tampil disamarkan.
-- Karena tanpa login, siapa pun yang mengetik NPP orang lain yang statusnya Belum dapat mengubah pesanan tersebut, dan siapa pun yang mengetik NPP orang lain di Form Listing Tour dapat mengubah pilihan Ikut atau Tidak Ikut orang itu. Admin dapat memeriksa kolom Terakhir Diubah di kedua sheet.
+- Karena tanpa login, siapa pun yang mengetik NPP orang lain yang statusnya Belum dapat mengubah pesanan tersebut, dan siapa pun yang mengetik NPP orang lain di Form Listing Tour dapat mengubah No WhatsApp dan Email orang itu. Admin dapat memeriksa kolom Terakhir Diubah di kedua sheet.
 - Ukuran file bukti dibatasi 15 MB (ubah angka `15e6` di `index.html` bila perlu; batas Apps Script sekitar 50 MB).
 - "Realtime" berarti pembaruan otomatis tiap 10 detik (ubah angka `10000` di bagian akhir `index.html`).
 - Huruf Sora dan Plus Jakarta Sans dimuat dari Google Fonts. Tanpa internet, tampilan memakai huruf bawaan sistem.
