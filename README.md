@@ -25,7 +25,7 @@ index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Dr
 - No WhatsApp (contoh `081234567890`, juga bisa `62...` atau `+62...`).
 - Status Pembayaran **Sudah** atau **Belum**. Jika **Sudah**, kolom **Upload Bukti Pembayaran** muncul dan wajib diisi (semua format file, maksimal 15 MB). Jika **Belum**, kolom itu tidak ditampilkan.
 - Satu NPP hanya punya satu pesanan, yang bisa berisi **1 sampai 10 baju** (tombol **+ Tambah Pesanan**). Setiap baju punya pilihan **Dewasa** atau **Anak** beserta ukurannya.
-- Setiap baju disimpan sebagai satu baris di sheet `Pesanan`. Total dan rekap di dashboard dihitung per baju. Status dan bukti pembayaran berlaku untuk seluruh baju dalam pesanan.
+- Satu pesanan tampil sebagai **satu baris** di dashboard (dengan jumlah baju) dan di sheet `Pesanan`; ukuran disusun ke bawah dalam satu sel. Total dan rekap di dashboard dihitung per baju. Status dan bukti pembayaran berlaku untuk seluruh baju dalam pesanan.
 - Pesanan yang belum lunas bisa diedit untuk menambah, mengubah, atau menghapus baju.
 
 **Ukuran anak (cm, toleransi 1–2 cm)**
@@ -38,10 +38,10 @@ index.html ──POST──▶ Apps Script ──▶ sheet "Pesanan" + folder Dr
 | Anak XL | 7–8 tahun | 37 | 52 |
 | Anak XXL | 9–10 tahun | 40 | 55 |
 
-Setelah memperbarui `Code.gs`, jalankan `setup` sekali (agar dropdown Ukuran menerima ukuran anak), deploy **New version**, lalu unggah `index.html` terbaru.
+Setelah memperbarui `Code.gs`, jalankan `setup` sekali (menghapus dropdown Ukuran dan menggabungkan baris lama ber-NPP sama, dengan cadangan `Pesanan_Backup_...`), deploy **New version**, lalu unggah `index.html` terbaru.
 
 **Dashboard**
-- Kolom: Waktu Pemesan, NPP, Nama, Ukuran, Status Pembayaran, Aksi.
+- Kolom: Waktu Pemesan, NPP, Nama, Ukuran, Jumlah, Status Pembayaran, Aksi.
 - Tombol **Edit** hanya muncul jika status **Belum**. Klik Edit membuka form yang sudah terisi NPP, Nama, ukuran, dan status sebelumnya.
 - Jika status **Sudah**, tombol Edit tidak ditampilkan dan pesanan tidak bisa diubah lagi lewat form.
 - Ringkasan angka (total, sudah bayar, belum bayar), rekap jumlah per ukuran, pencarian NPP/nama, filter ukuran dan status. Diperbarui otomatis tiap 10 detik.
@@ -161,8 +161,8 @@ Navigasi memakai tanda `#`, jadi tidak perlu pengaturan khusus di server. Logo S
 - Pantau pesanan di dashboard atau sheet `Pesanan`.
 - Rekap ukuran di dashboard membantu menghitung jumlah produksi per ukuran.
 - Daftar peserta tour bisa dilihat di tab **Listing Tour** pada dashboard atau di sheet `ListingTour`.
-- Jika pembayaran dikonfirmasi tanpa bukti di form, ubah kolom **Status Pembayaran** di sheet menjadi `Sudah` pada semua baris NPP tersebut. Tombol Edit di dashboard otomatis hilang.
-- Jika perlu membatalkan atau mengulang pesanan, hapus semua baris NPP tersebut di sheet `Pesanan`.
+- Jika pembayaran dikonfirmasi tanpa bukti di form, ubah kolom **Status Pembayaran** di sheet menjadi `Sudah`. Tombol Edit di dashboard otomatis hilang.
+- Jika perlu membatalkan atau mengulang pesanan, hapus barisnya di sheet `Pesanan`.
 
 ## Memperbarui data master
 
