@@ -99,7 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:34px 16px 0}
 <div class="recap" id="d_r"></div>
 <div class="panel"><div class="dfl"><input id="d_q" placeholder="Cari NPP / nama" aria-label="Cari"><select id="d_fu" aria-label="Ukuran"><option value="">Semua Ukuran</option></select>
 <select id="d_fs" aria-label="Status pembayaran"><option value="">Semua Status Pembayaran</option><option>Sudah</option><option>Belum</option></select></div>
-<table class="dt"><thead><tr><th>Waktu Pemesan</th><th>NPP</th><th>Nama</th><th>Ukuran</th><th>Status Pembayaran</th><th>Aksi</th></tr></thead><tbody id="d_tb"></tbody></table><p class="upd" id="d_t"></p></div></div>
+<table class="dt"><thead><tr><th>Waktu Pemesan</th><th>NPP</th><th>Nama</th><th>Ukuran</th><th>Jumlah</th><th>Status Pembayaran</th><th>Aksi</th></tr></thead><tbody id="d_tb"></tbody></table><p class="upd" id="d_t"></p></div></div>
 <div id="dst" hidden><div class="stats"><div class="stat"><b id="s_a">0</b><span>Total pendaftar</span></div></div>
 <div class="panel"><div class="dfl"><input id="t_q" placeholder="Cari NPP / nama" aria-label="Cari"></div>
 <table class="dt"><thead><tr><th>Waktu</th><th>NPP</th><th>Nama</th></tr></thead><tbody id="t_tb"></tbody></table><p class="upd" id="t_t"></p></div></div></section>
@@ -171,7 +171,7 @@ bf.onchange=()=>{const f=bf.files[0];bw.classList.toggle("has",!!f);if(f){bw.que
 $("#bx").onclick=()=>{bf.value="";bf.onchange()};
 // data master (NPP -> Nama) dan daftar pesanan
 fetch(API+"?action=master").then(r=>r.json()).then(d=>{d.forEach(r=>MAP[norm(r[1])]={nama:r[0],npp:r[1]});if($("#npp").value)onNpp(true);if($("#t_npp").value)onTourNpp(true)}).catch(()=>{});
-async function loadOrders(){try{const d=await (await fetch(API)).json();if(!Array.isArray(d))throw 0;O=d;drawDash();$("#d_t").textContent="Terakhir diperbarui "+new Date().toLocaleTimeString("id-ID")+" (otomatis tiap 10 detik)"}catch(e){$("#d_t").textContent="Gagal memuat data. Periksa URL Web App."}}
+async function loadOrders(){try{const d=await (await fetch(API)).json();if(!Array.isArray(d))throw 0;O=d.flatMap(x=>String(x.ukuran).split("\n").filter(Boolean).map(u=>({...x,ukuran:u})));drawDash();$("#d_t").textContent="Terakhir diperbarui "+new Date().toLocaleTimeString("id-ID")+" (otomatis tiap 10 detik)"}catch(e){$("#d_t").textContent="Gagal memuat data. Periksa URL Web App."}}
 // ===== Form =====
 function setStatus(v){document.querySelectorAll("[name=s]").forEach(r=>{r.checked=r.value==v;if(r.checked)r.onchange()})}
 async function onNpp(force){const k=norm($("#npp").value);if(!force&&k==last)return;last=k;
@@ -203,7 +203,8 @@ $("#ob").onclick=()=>{location.hash="#dashboard"};
 function drawDash(){const q=$("#d_q").value.toLowerCase(),fu=$("#d_fu").value,fs=$("#d_fs").value;
  const lunas=new Set(O.filter(x=>x.status=="Sudah").map(x=>norm(x.npp)));
  const r=O.filter(x=>(!fu||x.ukuran==fu)&&(!fs||x.status==fs)&&(!q||(x.npp+" "+x.nama).toLowerCase().includes(q)));
- $("#d_tb").innerHTML=r.map(x=>`<tr><td data-l="Waktu Pemesan">${esc(x.t)}</td><td class="k" data-l="NPP">${esc(x.npp)}</td><td data-l="Nama">${esc(x.nama)}</td><td data-l="Ukuran"><b>${esc(x.ukuran)}</b></td><td data-l="Status Pembayaran"><span class="bd b${x.status=="Sudah"?1:0}">${esc(x.status)}</span></td><td data-l="Aksi">${lunas.has(norm(x.npp))?"":`<button class="eb2" data-npp="${esc(x.npp)}">Edit</button>`}</td></tr>`).join("")||`<tr><td>Belum ada data.</td></tr>`;
+ const G=[...new Set(r.map(x=>norm(x.npp)))].map(k=>{const a=O.filter(x=>norm(x.npp)==k);return {...a[0],list:a.map(x=>x.ukuran)}});
+ $("#d_tb").innerHTML=G.map(x=>`<tr><td data-l="Waktu Pemesan">${esc(x.t)}</td><td class="k" data-l="NPP">${esc(x.npp)}</td><td data-l="Nama">${esc(x.nama)}</td><td data-l="Ukuran"><div>${x.list.map(u=>`<div><b>${esc(u)}</b></div>`).join("")}</div></td><td data-l="Jumlah">${x.list.length} baju</td><td data-l="Status Pembayaran"><span class="bd b${x.status=="Sudah"?1:0}">${esc(x.status)}</span></td><td data-l="Aksi">${lunas.has(norm(x.npp))?"":`<button class="eb2" data-npp="${esc(x.npp)}">Edit</button>`}</td></tr>`).join("")||`<tr><td>Belum ada data.</td></tr>`;
  $("#d_a").textContent=O.length;$("#d_b").textContent=O.filter(x=>x.status=="Sudah").length;$("#d_c").textContent=O.filter(x=>x.status!="Sudah").length;
  $("#d_r").innerHTML="<span>Rekap ukuran:</span>"+SIZES.map(u=>{const n=O.filter(x=>x.ukuran==u).length;return `<span class="chip${n?"":" z"}">${u}<b>${n}</b></span>`}).join("")}
 ["d_q","d_fu","d_fs"].forEach(i=>$("#"+i).oninput=drawDash);
